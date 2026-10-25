@@ -1,6 +1,7 @@
 template <typename Node>
-void RotacaoEsquerda(Node *node) {
+void RotacaoEsquerda(Node *node, Node *&head) {
     Node *newRoot = node->filhoDireita;
+    if (head == node) head = newRoot;
     Node *leftChildren = newRoot->filhoEsquerdo;
     
     //Muda referências dos pais
@@ -15,7 +16,9 @@ void RotacaoEsquerda(Node *node) {
         newRoot->pai = nullptr;
     }
     node->pai = newRoot;
-    leftChildren->pai  = node;
+    if (leftChildren != nullptr) {
+        leftChildren->pai  = node;
+    }
 
     //Muda filhos
     newRoot->filhoEsquerdo = node;
@@ -23,8 +26,9 @@ void RotacaoEsquerda(Node *node) {
 }
 
 template <typename Node>
-void RotacaoDireita(Node *node) {
+void RotacaoDireita(Node *node, Node *&head) {
     Node *newRoot = node->filhoEsquerdo;
+    if (head == node) head = newRoot;
     Node *rightChildren = newRoot->filhoDireita;
 
     //Muda referências dos pais
@@ -35,23 +39,27 @@ void RotacaoDireita(Node *node) {
             node->pai->filhoDireita = newRoot;
         }
         newRoot->pai = node->pai;
+    } else {
+        newRoot->pai = nullptr;
     }
     node->pai = newRoot;
-    rightChildren->pai = node;
+    if (rightChildren != nullptr) {
+        rightChildren->pai = node;
+    }
 
     //Muda filhos
     newRoot->filhoDireita = node;
-    node->filhoDireita = rightChildren;
+    node->filhoEsquerdo = rightChildren;
 }
 
 template <typename Node>
-void RotacaoDuplaEsquerda(Node *node) {
-    RotacaoDireita(node->filhoDireita);
-    RotacaoEsquerda(node);
+void RotacaoDuplaEsquerda(Node *node, Node *&head) {
+    RotacaoDireita(node->filhoDireita, head);
+    RotacaoEsquerda(node, head);
 }
 
 template <typename Node>
-void RotacaoDuplaDireita(Node *node) {
-    RotacaoEsquerda(node->filhoEsquerdo);
-    RotacaoDireita(node);
+void RotacaoDuplaDireita(Node *node, Node *&head) {
+    RotacaoEsquerda(node->filhoEsquerdo, head);
+    RotacaoDireita(node, head);
 }

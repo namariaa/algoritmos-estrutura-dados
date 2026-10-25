@@ -1,5 +1,6 @@
 #include <iostream>
 #include "avl.cpp"
+#include "../imprimirNivel.cpp"
 
 using namespace std;
 
@@ -11,12 +12,20 @@ int main () {
         list.inserir(v);
     }
 
-    list.imprimirNivel();
+    imprimirNivel(list.head);
+    list.remover(15);
+    imprimirNivel(list.head);
     list.remover(10);
-    list.imprimirNivel();
-    list.remover(30);
-    list.imprimirNivel();
+    imprimirNivel(list.head);
     list.remover(20);
-    list.imprimirNivel();
+    imprimirNivel(list.head);
+    list.remover(8);
+    imprimirNivel(list.head);
+    list.remover(12);
+    imprimirNivel(list.head);
+    list.remover(17);
+    imprimirNivel(list.head);
+    list.remover(25);
+    imprimirNivel(list.head);
     return 0;
 }

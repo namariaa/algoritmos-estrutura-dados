@@ -1,4 +1,3 @@
-#include <queue>
 #include <iostream>
 #include "./EAvlError.cpp"
 #include "../rotacoes.cpp"
@@ -14,39 +13,13 @@ private:
         Node *pai;
         int fb = 0;
     };
-    Node *head;
     int size;
     
 public:
+    Node *head;
     Avl() {
         this->size = 0;
         this->head = nullptr;
-    }
-
-    void imprimirNivel() {
-        if (this->head != nullptr) {
-            queue<Node*> fila;
-            fila.push(this->head);
-    
-            while (!fila.empty()) {
-                int quantidade = fila.size();
-    
-                for (int i = 0; i < quantidade; i++) {
-                    Node* atual = fila.front();
-                    fila.pop();
-                    cout << "VALOR :" << atual->valor << " FB: " << atual->fb << "   ";
-                    if (atual->filhoEsquerdo != nullptr) {
-                        fila.push(atual->filhoEsquerdo);
-                    }
-                    if (atual->filhoDireita != nullptr) {
-                        fila.push(atual->filhoDireita);
-                    }
-                }
-                cout << endl;
-            }
-        } else {
-            throw EAvlError("Não há elementos para exibir");
-        }
     }
 
     Node *Busca(int valor) {
@@ -68,52 +41,46 @@ public:
         return nullptr;
     }
 
-    void atualiarFB(Node *node,int nodeFb, string type) {
-        while (node != nullptr) {
-            cout << "ENTROU ATUALIZAR " << node->valor << " " << " " << node->fb << endl;
-            node->fb += nodeFb;
-
-            // Salvando fb dos filhos
-            int fbEsquerdo = 0;
-            int fbDireito = 0;
-            if (node->filhoEsquerdo !=nullptr) {
-                fbEsquerdo = node->filhoEsquerdo->fb;
-            }
-            if (node->filhoDireita !=nullptr) {
-                fbDireito = node->filhoDireita->fb;
-            }
-            // Vendo se precisa balancear
-            if (nodeFb > 1) {
-                if (fbDireito < 0) RotacaoDuplaEsquerda(node);
-                else RotacaoEsquerda(node);
-                
-                if (node->filhoDireita != nullptr) node->fb = node->filhoDireita->fb + 1 - fbEsquerdo;
-                else node->fb = -fbEsquerdo;
-                if (node->pai->filhoDireita != nullptr) node->pai->fb = node->pai->filhoDireita->fb - node->fb;
-                else node->pai->fb = -node->fb;
-            } else if (nodeFb < -1) {
-                if (fbEsquerdo > 0) RotacaoDuplaDireita(node);
-                else RotacaoDireita(node);
-                
-                if (node->filhoEsquerdo != nullptr) node->fb = fbDireito - node->filhoEsquerdo->fb + 1;
-                else node->fb = fbEsquerdo;
-                if (node->pai->filhoEsquerdo != nullptr) node->pai->fb = node->fb - node->pai->filhoEsquerdo->fb ;
-                else node->pai->fb = node->fb;
-            }
-            
-            // Partindo para a próxima
-            cout << "ATUALIZAR " << fbDireito << " "  << fbEsquerdo << " " << nodeFb << endl;
-            if (node->pai != nullptr) {
-                if (node->pai->filhoEsquerdo == node) {
-                    if (type == "inserir") nodeFb = -1;
-                    else nodeFb = 1; 
-                } else {
-                    if (type == "inserir") nodeFb = 1;
-                    else nodeFb = -1; 
-                }
-            }
-            node = node->pai;
+    void rotacionar(Node *node) {
+        int nodeFb = node->fb;
+        int fbEsquerdo = 0;
+        int fbDireito = 0;
+        if (node->filhoEsquerdo !=nullptr) {
+            fbEsquerdo = node->filhoEsquerdo->fb;
         }
+        if (node->filhoDireita !=nullptr) {
+            fbDireito = node->filhoDireita->fb;
+        }
+
+        // Vendo se precisa rotacionar
+        cout << "ROTACIONAR " << node->valor << " " <<  nodeFb << " " << fbDireito << " " << fbEsquerdo << endl;
+        if (nodeFb > 1) {
+            if (fbDireito < 0) RotacaoDuplaEsquerda(node, this->head);
+            else RotacaoEsquerda(node, this->head);
+        } else if (nodeFb < -1) {
+            if (fbEsquerdo > 0) RotacaoDuplaDireita(node, this->head);
+            else RotacaoDireita(node, this->head);
+        }
+    }
+
+    int altura(Node* node) {
+        if (node == nullptr) {
+            return 0;
+        }
+        cout << "ALTURA " << node->valor << " " << max(altura(node->filhoEsquerdo), altura(node->filhoDireita)) << endl;
+        return 1 + max(altura(node->filhoEsquerdo), altura(node->filhoDireita));
+    }
+    
+    void atualiarFB(Node *node) {
+        if (node == nullptr) return;
+        
+        node->fb = altura(node->filhoDireita) - altura(node->filhoEsquerdo);
+        cout << "NODE FB " << node->valor << " " << node->fb << endl;
+        if (node->fb > 1 || node->fb < -1) {
+            rotacionar(node);
+            atualiarFB(node);
+        }
+        else atualiarFB(node->pai);
     }
      
     void inserir(int v) {
@@ -121,7 +88,6 @@ public:
         if (paiNewNode !=nullptr && paiNewNode->valor == v) throw new EAvlError("Elemento já existe na árvore");
         Node *newNode = new Node();
         newNode->valor = v;
-        cout << "COMEÇOU " << endl;
         
         if (this->head == nullptr) {
             newNode->pai = nullptr;
@@ -139,18 +105,12 @@ public:
                 paiNewNode->filhoDireita = newNode;
                 fbPai = 1;
             }
-        }
-            
-
+        } 
         newNode->fb = 0;
-        cout << "AQUI " << newNode->valor << endl;
 
         if (newNode->pai != nullptr) {
-            atualiarFB(newNode->pai, fbPai, "inserir");
+            atualiarFB(newNode->pai);
         }
-
-        cout << "AFTER " << newNode->valor << endl;
-
         this->size++;
     }
 
@@ -211,6 +171,7 @@ public:
             } else {
                 this->head = filhoDireita;
                 filhoDireita->pai = nullptr;
+                pai = nullptr;
             }
         }
         
@@ -244,21 +205,26 @@ public:
             
             maiorEsquerda->filhoEsquerdo = filhoesquerdo;
             maiorEsquerda->filhoDireita = filhoDireita;
-            if (filhoDireita->valor == maiorEsquerda->valor) maiorEsquerda->filhoDireita = nullptr;
-            if (filhoesquerdo->valor == maiorEsquerda->valor) maiorEsquerda->filhoEsquerdo = nullptr;
+            paiMaioresquerda->pai = maiorEsquerda;
+            if (filhoDireita->valor == maiorEsquerda->valor) {
+                maiorEsquerda->filhoDireita = nullptr;
+            } else if (maiorEsquerda->filhoDireita != nullptr) maiorEsquerda->filhoDireita->pai = maiorEsquerda;
+            if (filhoesquerdo->valor == maiorEsquerda->valor) {
+                maiorEsquerda->filhoEsquerdo = nullptr;
+            } else if (maiorEsquerda->filhoEsquerdo != nullptr) maiorEsquerda->filhoEsquerdo->pai = maiorEsquerda;
             
             if (esquerdoMaioresquerda != nullptr) {
-                node = esquerdoMaioresquerda;
                 if (paiMaioresquerda->filhoEsquerdo != nullptr) {
                     if (paiMaioresquerda->filhoEsquerdo->valor == maiorEsquerda->valor) { 
-                        paiMaioresquerda->filhoEsquerdo = node;
+                        paiMaioresquerda->filhoEsquerdo = esquerdoMaioresquerda;
                     }
                 }
                 if (paiMaioresquerda->filhoDireita != nullptr) {
                     if (paiMaioresquerda->filhoDireita->valor == maiorEsquerda->valor) {
-                        paiMaioresquerda->filhoDireita = node;
+                        paiMaioresquerda->filhoDireita = esquerdoMaioresquerda;
                     }
                 }
+                esquerdoMaioresquerda->pai = paiMaioresquerda;
             }
             if (esquerdoMaioresquerda == nullptr && direitoMaioresquerda == nullptr) {
                 if (paiMaioresquerda->filhoEsquerdo != nullptr) {
@@ -272,21 +238,21 @@ public:
                     }
                 }
             }
-            pai = paiMaioresquerda;
-            if (pai == node) pai = maiorEsquerda;
+            if (paiMaioresquerda != node) pai = paiMaioresquerda;
+            else pai = maiorEsquerda;
         }
-        int fbPai = 0;
-        if (pai != nullptr) {
-            if (pai->valor > v) {
-                fbPai = 1;
-            } else {
-                fbPai = -1; //Sinal inverte da inseerção pois eu removi
-            }
+
+        if (pai == node) { //cenário do 20 10 30 3 remove 20
+            atualiarFB(this->head);
+        } else if (pai != nullptr) {
+            if (pai->filhoDireita != nullptr) {
+               pai->filhoDireita->fb = 0;
+            } 
+            atualiarFB(pai);
+        } else {
+            node->fb = 0;
         }
-        if (pai != nullptr) {
-            atualiarFB(pai, fbPai, "inserir");
-        }
-        cout << "MAIOR ESQUERDA " << node->valor << endl;
+
         delete node;
         this->size--;
     }
