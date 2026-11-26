@@ -1,6 +1,7 @@
 #include <iostream>
 #include "./EAvlError.cpp"
 #include "../rotacoes.cpp"
+#include "../busca.cpp"
 
 using namespace std;
 
@@ -20,25 +21,6 @@ public:
     Avl() {
         this->size = 0;
         this->head = nullptr;
-    }
-
-    Node *Busca(int valor) {
-        if (this->head != nullptr) {
-            Node *node = this->head;
-            while (node != nullptr) {
-                if (node->valor == valor) break;
-                else if (valor > node->valor) {
-                    if (node->filhoDireita != nullptr) node = node->filhoDireita;
-                    else return node;
-                } else {
-                    if (node->filhoEsquerdo != nullptr) node = node->filhoEsquerdo;
-                    else return node;
-                }  
-                if (node->filhoDireita == nullptr && node->filhoEsquerdo == nullptr) break;
-            }
-            return node;
-        }
-        return nullptr;
     }
 
     void rotacionar(Node *node) {
@@ -84,7 +66,7 @@ public:
     }
      
     void inserir(int v) {
-        Node *paiNewNode = Busca(v);
+        Node *paiNewNode = Busca(v, this->head);
         if (paiNewNode !=nullptr && paiNewNode->valor == v) throw new EAvlError("Elemento já existe na árvore");
         Node *newNode = new Node();
         newNode->valor = v;
@@ -95,17 +77,7 @@ public:
         } else {
             newNode->pai = paiNewNode;
         }
-
-        int fbPai = 0;
-        if (paiNewNode != nullptr) {
-            if (paiNewNode->valor > v) {
-                paiNewNode->filhoEsquerdo = newNode;
-                fbPai = -1;
-            } else {
-                paiNewNode->filhoDireita = newNode;
-                fbPai = 1;
-            }
-        } 
+ 
         newNode->fb = 0;
 
         if (newNode->pai != nullptr) {
@@ -115,7 +87,7 @@ public:
     }
 
     void remover(int v) {
-        Node *node = Busca(v);
+        Node *node = Busca(v, this->head);
         if (node->valor != v) throw new EAvlError("Elemento não existe na árvore");
 
         Node *pai = node->pai;
